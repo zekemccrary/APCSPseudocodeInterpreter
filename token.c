@@ -13,7 +13,7 @@ const char* TOKENTYPE_NAMES[ENUM_COUNT] = {"LPARENS", "RPARENS", "LBRACE", "RBRA
 
 
 
-
+/* REMEMBER TO FIX THIS FUNCTION */
 size_t push_token(struct TokenList* list_ptr, struct Token* token_ptr) {
     // if we need to allocate more memory
     if ( (list_ptr->count + 1) * sizeof(Token) >= list_ptr->capacity ) {
