@@ -9,7 +9,8 @@
 /*  TOKENS  */
 /* –––––––– */
 
-#define NUM_IDENTIFIERS 15
+#define NUM_IDENTIFIERS 13
+#define MAX_TOKENTYPE_LENGTH 11
 
 typedef enum TokenType TokenType;
 typedef struct Token Token;
@@ -20,7 +21,7 @@ typedef struct TokenList TokenList;
 */
 Token* get_token(TokenList* list, size_t idx);
 /*
-    Adds token to end of TokenList, increasing TokenList->capacityif necessary
+    Adds token to end of TokenList, increasing TokenList->capacity if necessary
     Updates TokenList->count
     Returns count of TokenList or 0 if push failed
 */
@@ -156,13 +157,13 @@ TokenList* parse_to_tokens(char* str);
 size_t find_string_len(WalkableString* wstr_ptr);
 
 /*
-    Advances WalkableString->current_idx to next non-alphanumberic character
+    Advances WalkableString->current_idx to next non-alphanumeric character
     Returns number of characters advanced
 */
 size_t find_number_len(WalkableString* wstr_ptr);
 
 /*
-    Advances WalkableString->current_idx to next non-alphanumberic non-underscore character
+    Advances WalkableString->current_idx to next non-alphanumeric non-underscore character
     Returns number of characters advanced
 */
 size_t find_identifier_len(WalkableString* wstr_ptr);

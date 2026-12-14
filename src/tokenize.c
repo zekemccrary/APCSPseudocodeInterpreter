@@ -5,7 +5,6 @@
 #include <string.h>
 
 
-
 TokenList* parse_to_tokens(char* str) {
     /*
         VARIABLE DEFINITIONS:
@@ -18,10 +17,10 @@ TokenList* parse_to_tokens(char* str) {
     wstr.current_idx = 0;
 
     // identifiers
-    TokenType identifiers[] =  {MOD, NOT, AND, OR, IF, ELSE, REPEAT, TIMES, UNTIL, FOR, EACH, IN, PROCEDURE};
+    TokenType identifiers[] = {MOD, NOT, AND, OR, IF, ELSE, REPEAT, TIMES, UNTIL, FOR, EACH, IN, PROCEDURE};
     //char** identifier_names = {"MOD", "NOT", "AND", "OR", "IF", "ELSE", "REPEAT", "TIMES", "UNTIL", "FOR", "EACH", "IN", "PROCEDURE"};
     // should I return NULL here or an empty list?
-    if (wstr.length == 0 || wstr.chars == NULL) { fprintf(stderr, "null list"); return token_list_from(NULL, 0); }
+    if (wstr.length == 0 || wstr.chars == NULL) { fprintf(stderr, "null list"); return NULL; }
 
     // spaces
     size_t spaces = 0;
@@ -35,12 +34,12 @@ TokenList* parse_to_tokens(char* str) {
     // remember to free this please
     TokenList* list_ptr = token_list_with_capacity(spaces);
     // always good to check
-    if ( list_ptr == NULL) { fprintf(stderr, "list malloc failed"); return list_ptr; }
+    if ( list_ptr == NULL) { fprintf(stderr, "list malloc failed"); return NULL; }
 
     // token fields
     TokenType kind;
-    size_t chars_length = 1;
-    size_t line_number = 0;
+    size_t chars_length = 1; // initialized to 1 because
+    size_t line_number = 1; // initialized to 1 because the first line is line 1
 
 
 
@@ -166,6 +165,7 @@ TokenList* parse_to_tokens(char* str) {
                 if (get_current_char(&wstr) == '=') {
                     kind = GTEQ;
                     chars_length = 2;
+                    (void)advance(&wstr); // skip the '=' because it is part of the token
                 }
                 else {
                     kind = GTHAN;
@@ -212,10 +212,10 @@ TokenList* parse_to_tokens(char* str) {
         if (kind == IDENTIFIER) {
             // if the identifier matches one of these keywords change kind to specify that keyword
             for (int i = 0; i < NUM_IDENTIFIERS; i++) {
-                char ident_buf[11];
-                (void)write_token_type(kind, ident_buf);
+                char ident_buf[MAX_TOKENTYPE_LENGTH];
+                int len = write_token_type(identifiers[i], ident_buf);
 
-                // use strncmp bc current_ref has no null byte
+                // use strncmp bc current_ref and ident_buf have no null byte
                 if (strncmp(current_ref, ident_buf, chars_length) == 0) {
                     kind = identifiers[i];
                     break;
@@ -283,12 +283,10 @@ size_t find_number_len(WalkableString* wstr_ptr) {
     char nextc = peek(wstr_ptr);
 
     while (nextc != '\0') {
-        // if it's a number just keep going
-        // if it's a letter just keep going even though its probably a typo
+        // if it's a number or a period just keep going
         if (
             (currentc >= '0' && currentc <= '9') ||
-            (currentc >= 'A' && currentc <= 'Z') ||
-            (currentc >= 'a' && currentc <= 'z')
+            currentc == '.'
             )
         {
             len++;

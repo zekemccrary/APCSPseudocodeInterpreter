@@ -5,7 +5,6 @@
 #include <string.h>
 
 #define GROWTH_COEFF 2
-#define MAX_TOKENTYPE_LENGTH 11
 
 const int TOKENTYPE_LENGTHS[ENUM_COUNT] = {8, 8, 7, 7, 9, 9, 6, 3, 4, 5, 5, 5, 6, 9, 7, 6, 6, 7, 4, 4, 4, 3, 3, 5, 7, 6, 6, 4, 5, 3, 10, 5, 6, 8, 7, 7, 11, 8};
 const char* TOKENTYPE_NAMES[ENUM_COUNT] = {"LPARENS", "RPARENS", "LBRACE", "RBRACE", "LBRACKET", "RBRACKET", "COMMA", "EQ", "NEQ", "GTEQ", "LTEQ", "PLUS", "MINUS", "ASTERISK", "FSLASH", "GTHAN", "LTHAN", "LARROW", "MOD", "NOT", "AND", "OR", "IF", "ELSE", "REPEAT", "TIMES", "UNTIL", "FOR", "EACH", "IN", "PROCEDURE", "TRUE", "FALSE", "NEWLINE", "STRING", "NUMBER", "IDENTIFIER", "UNKNOWN"};
@@ -22,9 +21,9 @@ size_t push_token(struct TokenList* list_ptr, struct Token* token_ptr) {
         // allocate new memory to match new capacity
         struct Token* new_buf = (struct Token*)realloc(list_ptr->tokens, list_ptr->capacity);
 
-        // check if malloc failed
+        // check if realloc couldn't find space
         if (new_buf == NULL) {
-            return 0;
+            return 0; // original tokens list remains allocated
         }
 
         // update the token ptr to point to non-freed memory
@@ -34,7 +33,7 @@ size_t push_token(struct TokenList* list_ptr, struct Token* token_ptr) {
 
     // copy the new token into the list
     list_ptr->tokens[list_ptr->count] = *token_ptr;
-    // update list count
+    // update list count (could be done on the above line but isn't for clarity)
     list_ptr->count++;
 
     return list_ptr->count;
@@ -85,7 +84,7 @@ size_t token_type_len(TokenType kind) {
 }
 
 size_t write_token_type(TokenType kind, char* buf) {
-    strcpy(buf, TOKENTYPE_NAMES[kind]);
+    strncpy(buf, TOKENTYPE_NAMES[kind], MAX_TOKENTYPE_LENGTH); // strncpy will fill the rest of the buffer up to [n] with null bytes
     return TOKENTYPE_LENGTHS[kind];
 }
 
@@ -98,7 +97,7 @@ char* token_list_as_str(TokenList* list_ptr) {
         len += list_ptr->tokens[i].chars_length;
         len += 6; // '(', '\"', '\"', ')', ',', ' '
 
-        // displaying single-character '\n' as two-character string "\\n"
+        // displaying single-character '\n' as two-character string ['\\', 'n']
         if (list_ptr->tokens[i].kind == NEWLINE) {
             len++;
         }

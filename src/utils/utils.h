@@ -6,6 +6,7 @@
 
 /*  FUTILS  */
 /* –––––––– */
+
 /*
     Source: https://stackoverflow.com/questions/174531/how-to-read-the-content-of-a-file-to-a-string-in-c
 

@@ -1,0 +1,7 @@
+DISPLAY("Hello World")
+DISPLAY("Goodbye.")
+saysYes <- input()
+
+if (saysYes = "yes" OR saysYes = "Yes") {
+    display("she said yes!")
+}
